@@ -133,7 +133,7 @@ local function process_companies_json(json)
   local function parse_stock_list(list_json)
     if list_json then
       -- Match each complete stock entry
-      for ticker, price, change in string.gmatch(list_json, '"ticker":"([^"]+)"%s*,%s*"price":"([^"]+)"%s*,%s*"change_amount":"([^"]+)"') do
+      for ticker, price, change in string.gmatch(list_json, '"ticker":%s*"([^"]+)"%s*,%s*"price":%s*"([^"]+)"%s*,%s*"change_amount":%s*"([^"]+)"') do
         print("Found stock:", ticker, price, change) -- Debug
         table.insert(companies, {
           symbol = ticker,
