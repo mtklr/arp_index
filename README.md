@@ -17,9 +17,13 @@ Turn stock market data into musical sequences. Watch the market move while creat
 - norns
 - molly_the_poly engine (installed above)
 - internet connection
-- Alpha Vantage API key (included)
+- Alpha Vantage API key (free - <https://www.alphavantage.co/support/#api-key>)
 
-Note: This script uses a shared API key with rate limits. If you hit the limits, you can get your own free key at www.alphavantage.co
+Add your API key to `arp_index.lua`:
+
+```
+local API_TOKEN = "your api key here" -- Alpha Vantage API key
+```
 
 ## Controls
 - E1 : Select company
