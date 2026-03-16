@@ -133,7 +133,7 @@ local function process_companies_json(json)
   local function parse_stock_list(list_json)
     if list_json then
       -- Match each complete stock entry
-      for ticker, price, change in string.gmatch(list_json, '"ticker":%s*"([^"]+)"%s*,%s*"price":%s*"([^"]+)"%s*,%s*"change_amount":%s*"([^"]+)"') do
+      for ticker, price, change in string.gmatch(list_json, '"ticker":%s*"([^"]+)"%s*,"price":%s*"([^"]+)"%s*,"change_amount":%s*"([^"]+)"') do
         print("Found stock:", ticker, price, change) -- Debug
         table.insert(companies, {
           symbol = ticker,
@@ -200,17 +200,19 @@ local function process_stock_price_json(json, range)
 
   -- Find the time series data key based on range
   local time_series_key
+  -- 5min is a "premium feature" and not available with free API key
   if range == "1d" then
-    time_series_key = "Time Series (5min)"
+    time_series_key = "Time Series %(5min%)"
   else
-    time_series_key = "Time Series (Daily)"
+    time_series_key = "Time Series %(Daily%)"
   end
 
   -- Extract the time series section
-  local time_series = string.match(json, "\"" .. time_series_key .. "\":{(.-)}")
+  local time_series = string.match(json, "\"" .. time_series_key .. "\": {(.-)}")
+
   if time_series then
-    for timestamp, values in string.gmatch(time_series, "\"(.-?)\":{(.-?)}") do
-      local closing_price = tonumber(string.match(values, "\"4%. close\":\"(.-?)\""))
+    for opening, high, low, closing, volume in string.gmatch(time_series, '"1. open":%s*"([^"]+)","2. high":%s*"([^"]+)","3. low":%s*"([^"]+)","4. close":%s*"([^"]+)","5. volume":%s*"([^"]+)"') do
+      local closing_price = tonumber(closing)
       if closing_price then
         table.insert(data.price_history, closing_price)
         data.min_price = math.min(data.min_price, closing_price)
@@ -227,7 +229,8 @@ local function process_stock_price_json(json, range)
   end
 
   if #data.price_history < 1 then
-    print("Error processing prices", json)
+    -- print("Error processing prices", json)
+    print("Error processing prices, range ", range)
     return
   end
 
