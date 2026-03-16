@@ -36,6 +36,11 @@ local RANGE_NAMES = { "1 day", "1 month", "3 months", "1 year" }
 local API_TOKEN = "your api key here" -- Alpha Vantage API key
 local API_BASE_URL = "https://www.alphavantage.co/query"
 
+local testing = true -- set to "true" to use other (local) .json instead of maxing out API requests
+local testing_url = "http://localhost:3923/" -- docker container running "copyparty" TODO: test w/ "file:///"
+local testing_companies_json = "arp-companies.json"
+local testing_stocks_json = "arp-stocks.json"
+
 local SCREEN_FRAMERATE = 15
 local screen_dirty = true
 
@@ -122,7 +127,12 @@ local function curl_request(url)
 end
 
 local function get_companies_json()
-  local url = API_BASE_URL .. "?function=TOP_GAINERS_LOSERS&apikey=" .. API_TOKEN
+  if testing == true then
+    local url = testing_url .. testing_companies_json
+  else
+    local url = API_BASE_URL .. "?function=TOP_GAINERS_LOSERS&apikey=" .. API_TOKEN
+  end
+
   return curl_request(url)
 end
 
@@ -183,7 +193,12 @@ local function get_stock_price_json(symbol, range)
   if range == "1d" then
     url = url .. "&interval=5min"
   end
-  url = url .. "&symbol=" .. symbol .. "&apikey=" .. API_TOKEN
+
+  if testing == true then
+    url = testing_url .. testing_stocks_json
+  else
+    url = url .. "&symbol=" .. symbol .. "&apikey=" .. API_TOKEN
+  end
 
   return curl_request(url)
 end
